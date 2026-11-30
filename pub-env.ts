@@ -1,0 +1,1 @@
+export const REGION = "eu-north-1" // Change this to eu-west if required

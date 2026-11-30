@@ -11,6 +11,7 @@ import { events as seedEvents } from "../seed/events";
 import { generateBatch } from "../shared/util";
 import * as custom from "aws-cdk-lib/custom-resources";
 import { Construct } from "constructs";
+import { REGION } from "../pub-env"
 
 export class TicketingStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -68,7 +69,7 @@ export class TicketingStack extends cdk.Stack {
       retryAttempts: 0,
       environment: {
         TABLE_NAME: eventsTable.tableName,
-        REGION: "eu-west-1",
+        REGION: REGION,
       },
     });
 
@@ -79,7 +80,7 @@ export class TicketingStack extends cdk.Stack {
       memorySize: 128,
       retryAttempts: 0,
       environment: {
-        REGION: "eu-west-1",
+        REGION: REGION,
       },
     });
 
@@ -89,7 +90,7 @@ export class TicketingStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(15),
       memorySize: 128,
       environment: {
-        REGION: "eu-west-1",
+        REGION: REGION,
       },
     });
 
@@ -99,7 +100,7 @@ export class TicketingStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(15),
       memorySize: 128,
       environment: {
-        REGION: "eu-west-1",
+        REGION: REGION,
       },
     });
 
