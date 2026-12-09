@@ -59,6 +59,10 @@ export class TicketingStack extends cdk.Stack {
       receiveMessageWaitTime: cdk.Duration.seconds(10),
     });
 
+    const failedEventsQueue = new sqs.Queue(this, "FailedEventsQ", {
+      receiveMessageWaitTime: cdk.Duration.seconds(10),
+    });
+
     // Lambda functions
 
     const lambdaA = new lambdanode.NodejsFunction(this, "lambdaA", {
@@ -69,6 +73,7 @@ export class TicketingStack extends cdk.Stack {
       retryAttempts: 0,
       environment: {
         TABLE_NAME: eventsTable.tableName,
+        FAILED_EVENTS_QUEUE: failedEventsQueue.queueUrl,
         REGION: REGION,
       },
     });
@@ -104,6 +109,16 @@ export class TicketingStack extends cdk.Stack {
       },
     });
 
+    // Event Sources
+
+    const failedOrderEventSource = new events.SqsEventSource(failedEventsQueue, {
+      batchSize: 5,
+      maxBatchingWindow: cdk.Duration.seconds(5),
+      reportBatchItemFailures: true,
+    });
+
+    lambdaB.addEventSource(failedOrderEventSource);
+
     // Subscriptions
 
     ticketingTopic.addSubscription(
@@ -119,6 +134,8 @@ export class TicketingStack extends cdk.Stack {
     // Permissions
 
     eventsTable.grantReadWriteData(lambdaA);
+
+    failedEventsQueue.grantSendMessages(lambdaA);
 
     // Output
 
