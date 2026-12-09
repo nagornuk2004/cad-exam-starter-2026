@@ -43,6 +43,7 @@ export const handler: SNSHandler = async (event) => {
       TableName: process.env.TABLE_NAME,
       Item: {
         ...eventItem,
+        ticketsSold: 0,
       },
     }),
   );
